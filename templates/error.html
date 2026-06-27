@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block title %}Error {{ error_code }} - LungCancerAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-lg text-center">
+                <div class="card-body p-5">
+                    <!-- Error Icon -->
+                    <div class="mb-4">
+                        <div class="error-icon bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center p-4">
+                            <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Code -->
+                    <h1 class="display-1 fw-bold text-danger mb-3">{{ error_code }}</h1>
+                    
+                    <!-- Error Message -->
+                    <h3 class="mb-4">Terjadi Kesalahan</h3>
+                    <p class="lead text-muted mb-4">{{ message }}</p>
+                    
+                    <!-- Error Details -->
+                    {% if error_code == '404' %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Halaman yang Anda cari tidak ditemukan. Pastikan URL sudah benar.
+                    </div>
+                    {% elif error_code == '403' %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-shield-exclamation me-2"></i>
+                        Anda tidak memiliki izin untuk mengakses halaman ini.
+                    </div>
+                    {% elif error_code == '500' %}
+                    <div class="alert alert-danger">
+                        <i class="bi bi-bug me-2"></i>
+                        Terjadi kesalahan internal server. Tim kami telah diberitahu.
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-3 d-md-flex justify-content-center mt-5">
+                        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-house-door me-2"></i>Kembali ke Home
+                        </a>
+                        
+                        {% if current_user %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                        </a>
+                        {% endif %}
+                        
+                        <button onclick="window.history.back()" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left me-2"></i>Kembali
+                        </button>
+                    </div>
+                    
+                    <!-- Technical Details (for debugging) -->
+                    {% if request.args.get('debug') %}
+                    <div class="mt-5 text-start">
+                        <h6 class="text-muted mb-3">Detail Teknis:</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <pre class="mb-0" style="font-size: 0.8rem;">
+Endpoint: {{ request.endpoint }}
+Method: {{ request.method }}
+URL: {{ request.url }}
+Time: {{ now }}
+User: {{ current_user.username if current_user else 'Guest' }}
+IP: {{ request.remote_addr }}
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Support Information -->
+                <div class="card-footer bg-light py-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>
+                                <i class="bi bi-headset me-2"></i>Butuh Bantuan?
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                Hubungi support kami di support@lungcancerai.com
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>
+                                <i class="bi bi-clock me-2"></i>Waktu Operasional
+                            </h6>
+                            <p class="text-muted small mb-0">
+                                Senin - Jumat: 08:00 - 17:00 WIB
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Links -->
+            <div class="mt-4">
+                <div class="row g-2">
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('predict') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-clipboard2-pulse me-1"></i>Prediksi
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="{{ url_for('about') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-info-circle me-1"></i>Tentang
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <a href="#" class="btn btn-outline-primary w-100" onclick="window.location.reload()">
+                            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                        </a>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <button class="btn btn-outline-primary w-100" onclick="reportError()">
+                            <i class="bi bi-flag me-1"></i>Laporkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto refresh after 30 seconds if 500 error
+        const errorCode = "{{ error_code }}";
+        if (errorCode === '500') {
+            setTimeout(() => {
+                window.location.reload();
+            }, 30000);
+        }
+    });
+    
+    function reportError() {
+        const errorDetails = {
+            code: "{{ error_code }}",
+            message: "{{ message }}",
+            url: window.location.href,
+            userAgent: navigator.userAgent,
+            timestamp: new Date().toISOString()
+        };
+        
+        // In a real app, this would send to your error reporting service
+        console.log('Error reported:', errorDetails);
+        
+        // Show confirmation
+        const alert = document.createElement('div');
+        alert.className = 'alert alert-success alert-dismissible fade show position-fixed bottom-0 end-0 m-3';
+        alert.innerHTML = `
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <strong>Laporan terkirim!</strong> Terima kasih telah melaporkan error ini.
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alert);
+        
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            alert.remove();
+        }, 5000);
+    }
+    
+    // Copy error details to clipboard
+    function copyErrorDetails() {
+        const details = `
+Error Code: {{ error_code }}
+Message: {{ message }}
+URL: ${window.location.href}
+Time: ${new Date().toLocaleString()}
+        `.trim();
+        
+        navigator.clipboard.writeText(details).then(() => {
+            showToast('Detail error telah disalin ke clipboard', 'success');
+        });
+    }
+    
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+        }
+        
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', function () {
+            toast.remove();
+        });
+    }
+</script>
+
+<style>
+    .error-icon {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+    
+    pre {
+        background: var(--bs-dark);
+        color: var(--bs-light);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Tentang Kami - LungCancerAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8">
+            <h1 class="display-4 fw-bold mb-4">
+                Tentang <span class="text-gradient-primary">LungCancerAI</span>
+            </h1>
+            <p class="lead mb-4">
+                LungCancerAI adalah sistem prediksi kanker paru-paru berbasis Artificial Intelligence 
+                yang dirancang untuk membantu deteksi dini dan pencegahan dengan teknologi terkini.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-play-circle me-2"></i>Mulai Prediksi
+                </a>
+                <a href="#features" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-info-circle me-2"></i>Pelajari Fitur
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center">
+            <div class="icon-xxl bg-primary bg-opacity-10 text-primary rounded-circle p-4 d-inline-block">
+                <i class="bi bi-lungs-fill" style="font-size: 4rem;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white">
+                <div class="card-body p-5">
+                    <div class="row align-items-center">
+                        <div class="col-lg-8">
+                            <h2 class="mb-3">Misi Kami</h2>
+                            <p class="mb-0">
+                                Misi kami adalah mengurangi angka kematian akibat kanker paru-paru melalui 
+                                deteksi dini berbasis AI yang dapat diakses oleh semua orang, kapan saja, 
+                                di mana saja.
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-center">
+                            <i class="bi bi-heart-pulse" style="font-size: 5rem; opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section id="features" class="mb-5">
+        <h2 class="text-center mb-5">Fitur Unggulan</h2>
+        
+        <div class="row g-4">
+            {% for feature in features_list %}
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <div class="icon-lg bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center p-3">
+                                <i class="bi {{ feature.icon }} fs-3"></i>
+                            </div>
+                        </div>
+                        <h5 class="card-title mb-3">{{ feature.title }}</h5>
+                        <p class="card-text text-muted">{{ feature.desc }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="mb-5">
+        <h2 class="text-center mb-5">Bagaimana Sistem Ini Bekerja</h2>
+        
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4">
+                            <i class="bi bi-cpu me-2"></i>Teknologi AI
+                        </h5>
+                        <p class="card-text">
+                            Sistem menggunakan algoritma <strong>Random Forest</strong> yang telah dilatih 
+                            dengan ribuan data medis untuk memberikan prediksi dengan akurasi tinggi (>90%).
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Model machine learning terbaru
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Validasi medis oleh ahli paru
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Update berkala dengan data terbaru
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-4">
+                            <i class="bi bi-shield-check me-2"></i>Keamanan Data
+                        </h5>
+                        <p class="card-text">
+                            Privasi dan keamanan data Anda adalah prioritas utama kami.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-lock-fill text-primary me-2"></i>
+                                Data terenkripsi end-to-end
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-person-check text-primary me-2"></i>
+                                Tidak membagikan data pribadi
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-database-check text-primary me-2"></i>
+                                Server aman dengan sertifikat SSL
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-eye-slash text-primary me-2"></i>
+                                Kepatuhan dengan regulasi privasi
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="mb-5">
+        <h2 class="text-center mb-5">Tim Kami</h2>
+        
+        <div class="row g-4">
+            {% for member in team_members %}
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <div class="avatar-lg bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center">
+                                <i class="bi bi-person-fill fs-3"></i>
+                            </div>
+                        </div>
+                        <h5 class="card-title mb-1">{{ member.name }}</h5>
+                        <p class="text-primary fw-bold mb-2">{{ member.role }}</p>
+                        <p class="text-muted small mb-0">{{ member.specialty }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="mb-5">
+        <h2 class="text-center mb-5">Teknologi yang Digunakan</h2>
+        
+        <div class="row g-4">
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-filetype-py fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Python</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-braces fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Flask</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-diagram-3 fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Scikit-learn</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-database fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">SQLite</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-bootstrap fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Bootstrap 5</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center">
+                <div class="p-3">
+                    <div class="mb-2">
+                        <i class="bi bi-graph-up fs-1 text-primary"></i>
+                    </div>
+                    <small class="text-muted">Chart.js</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="mb-5">
+        <h2 class="text-center mb-5">Pertanyaan Umum</h2>
+        
+        <div class="accordion" id="faqAccordion">
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                        Apakah hasil prediksi ini akurat?
+                    </button>
+                </h2>
+                <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Model kami memiliki akurasi lebih dari 90% berdasarkan validasi dengan data medis nyata. 
+                        Namun, hasil ini bersifat <strong>informatif dan bukan pengganti diagnosis medis</strong>. 
+                        Selalu konsultasikan dengan dokter untuk diagnosis yang akurat.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                        Apakah data saya aman?
+                    </button>
+                </h2>
+                <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Ya, data Anda sangat aman. Kami menggunakan enkripsi end-to-end, tidak membagikan 
+                        data pribadi, dan hanya menggunakan data anonim untuk penelitian. Server kami 
+                        dilindungi dengan sertifikat SSL dan sistem keamanan terkini.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                        Bagaimana cara kerja sistem ini?
+                    </button>
+                </h2>
+                <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sistem menggunakan algoritma machine learning (Random Forest) yang telah dilatih 
+                        dengan ribuan data gejala kanker paru-paru. Saat Anda mengisi form, sistem 
+                        menganalisis pola gejala dan membandingkannya dengan pola dalam database untuk 
+                        memberikan prediksi risiko.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                        Apakah ini gratis?
+                    </button>
+                </h2>
+                <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Ya, layanan prediksi dasar sepenuhnya gratis. Anda dapat melakukan prediksi tanpa 
+                        biaya dan melihat riwayat prediksi jika memiliki akun.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                        Apa yang harus saya lakukan jika hasilnya positif?
+                    </button>
+                </h2>
+                <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Jika hasil prediksi menunjukkan risiko tinggi, <strong>segera konsultasikan dengan 
+                        dokter spesialis paru</strong>. Hasil prediksi kami bersifat indikatif dan harus 
+                        dikonfirmasi dengan pemeriksaan medis yang lengkap seperti CT Scan, X-Ray, atau biopsi.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Support -->
+    <section class="mb-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <h3 class="mb-3">Butuh Bantuan?</h3>
+                        <p class="text-muted mb-4">
+                            Tim support kami siap membantu Anda 24/7. Hubungi kami melalui email atau 
+                            telepon untuk pertanyaan lebih lanjut.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <h6>
+                                    <i class="bi bi-envelope me-2 text-primary"></i>Email
+                                </h6>
+                                <p class="text-muted mb-0">support@lungcancerai.com</p>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <h6>
+                                    <i class="bi bi-telephone me-2 text-primary"></i>Telepon
+                                </h6>
+                                <p class="text-muted mb-0">+62 21 1234 5678</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center">
+                        <div class="icon-lg bg-primary bg-opacity-10 text-primary rounded-circle p-4 d-inline-block">
+                            <i class="bi bi-headset" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

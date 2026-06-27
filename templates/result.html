@@ -1,0 +1,968 @@
+{% extends "base.html" %}
+
+{% block title %}Hasil Prediksi - LungCancerAI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .result-header {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(58, 12, 163, 0.05) 100%);
+        border-radius: 20px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .result-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .risk-meter {
+        height: 20px;
+        background: linear-gradient(90deg, 
+            #28a745 0%, 
+            #28a745 20%, 
+            #17a2b8 20%, 
+            #17a2b8 40%, 
+            #ffc107 40%, 
+            #ffc107 60%, 
+            #fd7e14 60%, 
+            #fd7e14 80%, 
+            #dc3545 80%, 
+            #dc3545 100%
+        );
+        border-radius: 10px;
+        position: relative;
+    }
+    
+    .risk-indicator {
+        position: absolute;
+        top: -10px;
+        width: 3px;
+        height: 40px;
+        background: white;
+        box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        transform: translateX(-50%);
+    }
+    
+    .probability-chart-container {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+    }
+    
+    .chart-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+    }
+    
+    .contributor-item {
+        padding: 1rem;
+        border-left: 4px solid var(--primary-color);
+        background: rgba(67, 97, 238, 0.05);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .contributor-item:hover {
+        transform: translateX(5px);
+        background: rgba(67, 97, 238, 0.1);
+    }
+    
+    .timeline-item {
+        position: relative;
+        padding-left: 30px;
+        margin-bottom: 2rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 5px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--primary-color);
+    }
+    
+    .timeline-item::after {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 20px;
+        width: 1px;
+        height: calc(100% + 1rem);
+        background: rgba(67, 97, 238, 0.3);
+    }
+    
+    .timeline-item:last-child::after {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Result Header -->
+<div class="result-header animate__animated animate__fadeIn">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center mb-4">
+                    <div class="me-3">
+                        <div class="icon-lg bg-{{ result.risk_color }} bg-opacity-10 text-{{ result.risk_color }} rounded-circle p-3">
+                            <i class="bi {{ result.risk_icon }} fs-1"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <h1 class="display-5 fw-bold mb-2">
+                            Hasil Prediksi: 
+                            <span class="text-{{ result.risk_color }}">
+                                {{ result.result }} KANKER PARU-PARU
+                            </span>
+                        </h1>
+                        <p class="text-gradient-primary mb-0">
+                            <i class="bi bi-clock me-1"></i>
+                            Diprediksi pada: {{ result.timestamp }}
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-dark bg-opacity-10 rounded">
+                            <div class="display-6 fw-bold text-{{ result.risk_color }} mb-2">
+                                {{ result.risk_score }}%
+                            </div>
+                            <small class="text-muted">Skor Risiko</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-dark bg-opacity-10 rounded">
+                            <div class="display-6 fw-bold text-info mb-2">
+                                {{ result.confidence }}%
+                            </div>
+                            <small class="text-muted">Tingkat Keyakinan</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3 bg-dark bg-opacity-10 rounded">
+                            <div class="display-6 fw-bold text-warning mb-2">
+                                {{ result.top_contributors|length }}
+                            </div>
+                            <small class="text-muted">Faktor Utama</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 text-center">
+                <div class="probability-chart-container">
+                    <canvas id="probabilityChart" width="200" height="200"></canvas>
+                    <div class="chart-center">
+                        <div class="display-4 fw-bold text-{{ result.risk_color }}">
+                            {{ result.risk_score }}%
+                        </div>
+                        <small class="text-muted">Risiko</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Risk Meter -->
+<div class="container mb-5" data-aos="fade-up">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h4 class="card-title mb-4">
+                <i class="bi bi-speedometer2 me-2"></i>Pengukur Tingkat Risiko
+            </h4>
+            
+            <div class="risk-meter mb-4">
+                <div class="risk-indicator" id="riskIndicator" 
+                     style="left: {{ result.risk_score }}%;"></div>
+            </div>
+            
+            <div class="d-flex justify-content-between">
+                <div class="text-center">
+                    <div class="badge bg-success p-2 mb-2">Sangat Rendah</div>
+                    <div class="small text-muted">0-20%</div>
+                </div>
+                <div class="text-center">
+                    <div class="badge bg-info p-2 mb-2">Rendah</div>
+                    <div class="small text-muted">21-40%</div>
+                </div>
+                <div class="text-center">
+                    <div class="badge bg-warning p-2 mb-2">Sedang</div>
+                    <div class="small text-muted">41-60%</div>
+                </div>
+                <div class="text-center">
+                    <div class="badge bg-danger p-2 mb-2">Tinggi</div>
+                    <div class="small text-muted">61-80%</div>
+                </div>
+                <div class="text-center">
+                    <div class="badge bg-dark p-2 mb-2">Sangat Tinggi</div>
+                    <div class="small text-muted">81-100%</div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <div class="badge bg-{{ result.risk_color }} fs-6 px-4 py-2">
+                    <i class="bi {{ result.risk_icon }} me-2"></i>
+                    {% if result.risk_level == 'very_low' %}Risiko Sangat Rendah
+                    {% elif result.risk_level == 'low' %}Risiko Rendah
+                    {% elif result.risk_level == 'medium' %}Risiko Sedang
+                    {% elif result.risk_level == 'high' %}Risiko Tinggi
+                    {% elif result.risk_level == 'very_high' %}Risiko Sangat Tinggi
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Analysis -->
+<div class="container">
+    <div class="row g-4">
+        <!-- Probability Distribution -->
+        <div class="col-lg-6" data-aos="fade-right">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-pie-chart me-2"></i>Distribusi Probabilitas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <canvas id="detailedProbabilityChart" height="250"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="bullet bg-success me-2"></div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Tidak Kanker</span>
+                                            <span class="fw-bold">{{ result.probabilities.no_cancer }}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {{ result.probabilities.no_cancer }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="bullet bg-danger me-2"></div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between">
+                                            <span>Kanker Paru-Paru</span>
+                                            <span class="fw-bold">{{ result.probabilities.cancer }}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar bg-danger" 
+                                         style="width: {{ result.probabilities.cancer }}%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-light rounded">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Model memiliki keyakinan <strong>{{ result.confidence }}%</strong> 
+                                    pada hasil prediksi ini.
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Contributing Factors -->
+        <div class="col-lg-6" data-aos="fade-left">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-gradient-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-activity me-2"></i>Faktor Kontributor Utama
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for contributor in result.top_contributors %}
+                    <div class="contributor-item">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                <div class="icon-sm bg-info bg-opacity-10 text-info rounded-circle p-2 me-3">
+                                    <i class="bi {{ contributor.icon }}"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <h6 class="mb-0">{{ contributor.title }}</h6>
+                                    <span class="badge bg-primary">{{ contributor.importance|round(1) }}%</span>
+                                </div>
+                                <p class="text-muted small mb-2">{{ contributor.description }}</p>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-info" 
+                                         style="width: {{ contributor.importance }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            {{ result.top_contributors|length }} dari {{ result.all_contributors|length }} 
+                            gejala yang Anda masukkan berkontribusi pada hasil prediksi.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recommendations & Action Plan -->
+<div class="container mt-5" data-aos="fade-up">
+    <div class="card border-0 shadow-lg overflow-hidden">
+        <div class="card-header bg-gradient-warning text-dark">
+            <h5 class="card-title mb-0">
+                <i class="bi bi-clipboard-heart me-2"></i>Rekomendasi & Rencana Tindakan
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="row g-0">
+                <!-- Immediate Actions -->
+                <div class="col-lg-6">
+                    <div class="p-4 h-100" style="background: rgba(255, 193, 7, 0.05);">
+                        <h6 class="mb-3 text-warning">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Tindakan Segera
+                        </h6>
+                        <div class="timeline">
+                            {% for action in result.recommendations.immediate %}
+                            <div class="timeline-item">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    <strong>{{ action }}</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Lifestyle Changes -->
+                <div class="col-lg-6">
+                    <div class="p-4 h-100" style="background: rgba(40, 167, 69, 0.05);">
+                        <h6 class="mb-3 text-success">
+                            <i class="bi bi-heart-fill me-2"></i>
+                            Perubahan Gaya Hidup
+                        </h6>
+                        <div class="timeline">
+                            {% for change in result.recommendations.lifestyle %}
+                            <div class="timeline-item">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-arrow-right-circle-fill text-primary me-2"></i>
+                                    <strong>{{ change }}</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row g-0 border-top">
+                <!-- Medical Follow-up -->
+                <div class="col-lg-6">
+                    <div class="p-4 h-100" style="background: rgba(220, 53, 69, 0.05);">
+                        <h6 class="mb-3 text-danger">
+                            <i class="bi bi-hospital-fill me-2"></i>
+                            Tindak Lanjut Medis
+                        </h6>
+                        <div class="timeline">
+                            {% for medical in result.recommendations.medical %}
+                            <div class="timeline-item">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-calendar-check-fill text-danger me-2"></i>
+                                    <strong>{{ medical }}</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Monitoring -->
+                <div class="col-lg-6">
+                    <div class="p-4 h-100" style="background: rgba(23, 162, 184, 0.05);">
+                        <h6 class="mb-3 text-info">
+                            <i class="bi bi-binoculars-fill me-2"></i>
+                            Pemantauan
+                        </h6>
+                        <div class="timeline">
+                            {% for monitor in result.recommendations.monitoring %}
+                            <div class="timeline-item">
+                                <div class="d-flex align-items-center mb-1">
+                                    <i class="bi bi-eye-fill text-info me-2"></i>
+                                    <strong>{{ monitor }}</strong>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Next Steps -->
+<div class="container mt-5" data-aos="fade-up">
+    <div class="alert alert-{{ result.risk_color }} border-0">
+        <div class="d-flex">
+            <div class="flex-shrink-0">
+                <i class="bi bi-{{ result.risk_icon }} fs-1"></i>
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <h5 class="alert-heading">
+                    {% if result.result == 'POSITIF' %}
+                    🚨 Tindakan Segera Diperlukan!
+                    {% else %}
+                    ✅ Hasil Menunjukkan Risiko Rendah
+                    {% endif %}
+                </h5>
+                <p class="mb-2">
+                    {% if result.result == 'POSITIF' %}
+                    Berdasarkan analisis AI, Anda memiliki indikasi risiko kanker paru-paru yang signifikan. 
+                    <strong>Segera konsultasikan dengan dokter spesialis paru</strong> untuk pemeriksaan lebih lanjut.
+                    {% else %}
+                    Hasil prediksi menunjukkan risiko kanker paru-paru yang rendah. 
+                    Tetap jaga kesehatan dengan pola hidup sehat dan rutin cek kesehatan.
+                    {% endif %}
+                </p>
+                <hr>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-dark">
+                        <i class="bi bi-clock me-1"></i>Follow-up dalam: 7 hari
+                    </span>
+                    <span class="badge bg-dark">
+                        <i class="bi bi-calendar me-1"></i>Next check: 6 bulan
+                    </span>
+                    <span class="badge bg-dark">
+                        <i class="bi bi-telephone me-1"></i>Hotline: 1500-123
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="container mt-5 mb-5" data-aos="fade-up">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h5 class="card-title mb-2">Simpan atau Bagikan Hasil</h5>
+                    <p class="text-muted mb-0">Anda dapat menyimpan hasil prediksi untuk referensi atau konsultasi medis.</p>
+                </div>
+                <div class="col-lg-4">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button onclick="exportAsPDF()" class="btn btn-primary btn-lg">
+                            <i class="bi bi-file-earmark-pdf me-2"></i>Export PDF
+                        </button>
+                        <button onclick="exportAsJSON()" class="btn btn-outline-primary btn-lg">
+                            <i class="bi bi-code-slash me-2"></i>Export JSON
+                        </button>
+                        <button onclick="window.print()" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-printer me-2"></i>Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <div class="text-center">
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a href="{{ url_for('predict') }}" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-plus-circle me-2"></i>Prediksi Baru
+                    </a>
+                    <a href="{{ url_for('history') }}" class="btn btn-outline-primary btn-lg px-5">
+                        <i class="bi bi-clock-history me-2"></i>Lihat Riwayat
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-info btn-lg px-5">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                    <a href="{{ url_for('home') }}" class="btn btn-outline-secondary btn-lg px-5">
+                        <i class="bi bi-house-door me-2"></i>Kembali ke Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Medical Disclaimer -->
+<div class="container mb-5" data-aos="fade-up">
+    <div class="alert alert-dark border-0">
+        <div class="d-flex">
+            <i class="bi bi-shield-exclamation fs-4 me-3"></i>
+            <div>
+                <h6 class="alert-heading mb-2">Penting: Disclaimer Medis</h6>
+                <p class="mb-0 small">
+                    Hasil prediksi ini menggunakan algoritma machine learning dan didasarkan pada data yang Anda berikan. 
+                    <strong>Ini bukan diagnosis medis</strong> dan tidak dimaksudkan untuk menggantikan konsultasi dengan 
+                    dokter atau tenaga kesehatan profesional. Hasil harus ditafsirkan sebagai indikator risiko, 
+                    bukan diagnosis pasti. Selalu konsultasikan dengan dokter spesialis untuk evaluasi dan diagnosis yang tepat.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Probability Chart (Doughnut)
+        const ctx = document.getElementById('probabilityChart');
+        if (ctx) {
+            const probabilityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tidak Kanker', 'Kanker Paru-Paru'],
+                    datasets: [{
+                        data: [
+                            {{ result.probabilities.no_cancer }},
+                            {{ result.probabilities.cancer }}
+                        ],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(40, 167, 69)',
+                            'rgb(220, 53, 69)'
+                        ],
+                        borderWidth: 2,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Detailed Probability Chart (Pie)
+        const detailedCtx = document.getElementById('detailedProbabilityChart');
+        if (detailedCtx) {
+            const detailedChart = new Chart(detailedCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Tidak Kanker', 'Kanker Paru-Paru'],
+                    datasets: [{
+                        data: [
+                            {{ result.probabilities.no_cancer }},
+                            {{ result.probabilities.cancer }}
+                        ],
+                        backgroundColor: [
+                            'rgba(40, 167, 69, 0.8)',
+                            'rgba(220, 53, 69, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgb(40, 167, 69)',
+                            'rgb(220, 53, 69)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true,
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Animate risk indicator
+        const riskIndicator = document.getElementById('riskIndicator');
+        if (riskIndicator) {
+            const riskScore = {{ result.risk_score }};
+            
+            // Start from 0 and animate to actual position
+            riskIndicator.style.left = '0%';
+            setTimeout(() => {
+                riskIndicator.style.transition = 'left 2s ease-out';
+                riskIndicator.style.left = riskScore + '%';
+            }, 500);
+            
+            // Add pulse animation to indicator
+            setInterval(() => {
+                riskIndicator.classList.toggle('pulse-animation');
+            }, 2000);
+        }
+        
+        // Add CSS for pulse animation
+        const style = document.createElement('style');
+        style.textContent = `
+            .pulse-animation {
+                animation: pulse 2s infinite;
+            }
+            
+            @keyframes pulse {
+                0% { opacity: 1; }
+                50% { opacity: 0.5; }
+                100% { opacity: 1; }
+            }
+            
+            .probability-chart-container {
+                position: relative;
+                width: 200px;
+                height: 200px;
+                margin: 0 auto;
+            }
+            
+            .chart-center {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                text-align: center;
+            }
+            
+            .risk-meter {
+                height: 20px;
+                background: linear-gradient(90deg, 
+                    #28a745 0%, 
+                    #28a745 20%, 
+                    #17a2b8 20%, 
+                    #17a2b8 40%, 
+                    #ffc107 40%, 
+                    #ffc107 60%, 
+                    #fd7e14 60%, 
+                    #fd7e14 80%, 
+                    #dc3545 80%, 
+                    #dc3545 100%
+                );
+                border-radius: 10px;
+                position: relative;
+                margin: 20px 0;
+            }
+            
+            .risk-indicator {
+                position: absolute;
+                top: -10px;
+                width: 3px;
+                height: 40px;
+                background: white;
+                box-shadow: 0 0 10px rgba(0,0,0,0.5);
+                transform: translateX(-50%);
+            }
+        `;
+        document.head.appendChild(style);
+    });
+    
+    // Export functions
+    function exportAsPDF() {
+        // Show loading state
+        const btn = event.target;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Generating PDF...';
+        btn.disabled = true;
+        
+        // Simulate PDF generation
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.disabled = false;
+            showToast('PDF berhasil dihasilkan! Download akan dimulai.', 'success');
+            
+            // In a real app, this would trigger download
+            setTimeout(() => {
+                // Create a fake download link
+                const link = document.createElement('a');
+                link.href = '#';
+                link.download = 'lungcancer_prediction_{{ result.timestamp|replace(" ", "_")|replace(":", "-") }}.pdf';
+                link.click();
+            }, 1000);
+        }, 2000);
+    }
+    
+    function exportAsJSON() {
+        const data = {
+            result: "{{ result.result }}",
+            risk_score: {{ result.risk_score }},
+            risk_level: "{{ result.risk_level }}",
+            confidence: {{ result.confidence }},
+            probabilities: {
+                no_cancer: {{ result.probabilities.no_cancer }},
+                cancer: {{ result.probabilities.cancer }}
+            },
+            timestamp: "{{ result.timestamp }}",
+            top_contributors: {{ result.top_contributors|tojson|safe }},
+            recommendations: {{ result.recommendations|tojson|safe }}
+        };
+        
+        const dataStr = JSON.stringify(data, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+        
+        const exportFileDefaultName = 'lungcancer_prediction_{{ result.timestamp|replace(" ", "_")|replace(":", "-") }}.json';
+        
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+        
+        showToast('Data berhasil diexport sebagai JSON!', 'success');
+    }
+    
+    // Print optimization
+    window.onbeforeprint = function() {
+        // Hide unnecessary elements
+        const elementsToHide = ['.navbar', '.footer', '#backToTop', '.btn:not(.d-print-block)'];
+        elementsToHide.forEach(selector => {
+            document.querySelectorAll(selector).forEach(el => {
+                el.style.display = 'none';
+            });
+        });
+        
+        // Show print-only elements
+        document.querySelectorAll('.d-print-block').forEach(el => {
+            el.style.display = 'block';
+        });
+    };
+    
+    window.onafterprint = function() {
+        // Restore elements
+        const elementsToShow = ['.navbar', '.footer', '#backToTop', '.btn'];
+        elementsToShow.forEach(selector => {
+            document.querySelectorAll(selector).forEach(el => {
+                el.style.display = '';
+            });
+        });
+        
+        // Hide print-only elements
+        document.querySelectorAll('.d-print-block').forEach(el => {
+            el.style.display = 'none';
+        });
+    };
+    
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+        }
+        
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', function () {
+            toast.remove();
+        });
+    }
+</script>
+
+<style>
+    /* Chart container styles */
+    .probability-chart-container {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto;
+    }
+    
+    .chart-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 10;
+    }
+    
+    /* Progress bars */
+    .progress {
+        border-radius: 10px;
+        overflow: hidden;
+        background: rgba(0,0,0,0.1);
+    }
+    
+    .progress-bar {
+        border-radius: 10px;
+        transition: width 1s ease-in-out;
+    }
+    
+    /* Contributor items */
+    .contributor-item {
+        padding: 1rem;
+        border-left: 4px solid var(--bs-primary);
+        background: rgba(67, 97, 238, 0.05);
+        border-radius: 8px;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .contributor-item:hover {
+        transform: translateX(5px);
+        background: rgba(67, 97, 238, 0.1);
+    }
+    
+    /* Timeline items */
+    .timeline-item {
+        position: relative;
+        padding-left: 30px;
+        margin-bottom: 2rem;
+    }
+    
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 5px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: var(--bs-primary);
+    }
+    
+    .timeline-item::after {
+        content: '';
+        position: absolute;
+        left: 7px;
+        top: 20px;
+        width: 1px;
+        height: calc(100% + 1rem);
+        background: rgba(67, 97, 238, 0.3);
+    }
+    
+    .timeline-item:last-child::after {
+        display: none;
+    }
+    
+    /* Bullet for lists */
+    .bullet {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+    }
+    
+    .bullet.bg-success { background-color: var(--bs-success); }
+    .bullet.bg-danger { background-color: var(--bs-danger); }
+    .bullet.bg-primary { background-color: var(--bs-primary); }
+    .bullet.bg-info { background-color: var(--bs-info); }
+    
+    /* Result header */
+    .result-header {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(58, 12, 163, 0.05) 100%);
+        border-radius: 20px;
+        padding: 3rem;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .result-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--bs-primary), var(--bs-secondary));
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .probability-chart-container {
+            width: 150px;
+            height: 150px;
+        }
+        
+        .chart-center .display-4 {
+            font-size: 2rem;
+        }
+        
+        .result-header {
+            padding: 1.5rem;
+        }
+        
+        .btn-lg {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

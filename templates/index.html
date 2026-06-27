@@ -1,0 +1,1025 @@
+{% extends "base.html" %}
+
+{% block title %}Home - LungCancerAI Prediction System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, rgba(67, 97, 238, 0.1) 0%, rgba(58, 12, 163, 0.05) 100%);
+        backdrop-filter: blur(10px);
+        border-radius: 30px;
+        padding: 4rem 2rem;
+        margin-bottom: 4rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card {
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 2rem;
+        height: 100%;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--primary-color);
+        box-shadow: 0 15px 30px rgba(67, 97, 238, 0.2);
+    }
+
+    .stats-card {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        border-radius: 15px;
+        padding: 2rem;
+        color: white;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 20px 40px rgba(67, 97, 238, 0.3);
+    }
+
+    .pulse-animation {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section animate__animated animate__fadeIn">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="display-4 fw-bold mb-4">
+                    <span class="text-gradient-primary">Deteksi Dini</span><br>
+                    Kanker Paru-Paru dengan AI
+                </h1>
+                <p class="lead mb-4">
+                    Sistem prediksi cerdas berbasis machine learning untuk membantu
+                    mengidentifikasi risiko kanker paru-paru secara akurat dan cepat.
+                    Deteksi lebih awal, pengobatan lebih efektif.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="#prediction-form" class="btn btn-primary btn-lg px-4 py-3">
+                        <i class="bi bi-play-circle me-2"></i>Mulai Prediksi Sekarang
+                    </a>
+                    <a href="#how-it-works" class="btn btn-outline-light btn-lg px-4 py-3">
+                        <i class="bi bi-info-circle me-2"></i>Pelajari Lebih Lanjut
+                    </a>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div class="me-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-shield-check text-success fs-3 me-2"></i>
+                            <div>
+                                <div class="fw-bold fs-5">Akurasi Tinggi</div>
+                                <small class="text-gradient-primary">Model >92% akurat</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-lightning-charge text-warning fs-3 me-2"></i>
+                            <div>
+                                <div class="fw-bold fs-5">Hasil Instan</div>
+                                <small class="text-gradient-primary">Prediksi real-time</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="position-relative">
+                    <div class="card border-0 shadow-lg overflow-hidden">
+                        <div class="card-body p-0">
+                            <div class="position-relative">
+                                <!-- AI Prediction Visualization -->
+                                <div class="p-5">
+                                    <div class="text-center mb-4">
+                                        <div class="position-relative d-inline-block">
+                                            <div class="pulse-animation">
+                                                <i class="bi bi-cpu-fill text-primary" style="font-size: 4rem;"></i>
+                                            </div>
+                                            <div
+                                                class="position-absolute top-0 start-100 translate-middle badge bg-danger rounded-pill">
+                                                AI
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="prediction-visual">
+                                        <div class="mb-3">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">Proses Prediksi AI</span>
+                                                <span class="text-primary fw-bold">92.5%</span>
+                                            </div>
+                                            <div class="progress" style="height: 10px;">
+                                                <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated"
+                                                    style="width: 92.5%"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="row text-center mt-4">
+                                            <div class="col-4">
+                                                <div class="display-6 fw-bold text-primary">12</div>
+                                                <small class="text-muted">Fitur Analisis</small>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="display-6 fw-bold text-success">1.5K</div>
+                                                <small class="text-muted">Prediksi</small>
+                                            </div>
+                                            <div class="col-4">
+                                                <div class="display-6 fw-bold text-info">&lt;3s</div>
+                                                <small class="text-muted">Waktu Proses</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Elements -->
+                    <div class="position-absolute top-0 end-0 mt-3 me-3">
+                        <div class="badge bg-success bg-opacity-10 text-success p-2 rounded-pill">
+                            <i class="bi bi-check-circle me-1"></i>Terverifikasi Medis
+                        </div>
+                    </div>
+                    <div class="position-absolute bottom-0 start-0 mb-3 ms-3">
+                        <div class="badge bg-info bg-opacity-10 text-info p-2 rounded-pill">
+                            <i class="bi bi-shield-lock me-1"></i>Privasi Terjamin
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5 mb-5" data-aos="fade-up">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stats-card">
+                    <i class="bi bi-graph-up-arrow fs-1 mb-3"></i>
+                    <h3 class="display-6 fw-bold mb-2">{{ stats.accuracy }}%</h3>
+                    <p class="mb-0">Akurasi Model</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #4cc9f0 0%, #4895ef 100%);">
+                    <i class="bi bi-clipboard-data fs-1 mb-3"></i>
+                    <h3 class="display-6 fw-bold mb-2">{{ stats.predictions }}+</h3>
+                    <p class="mb-0">Total Prediksi</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #f72585 0%, #b5179e 100%);">
+                    <i class="bi bi-cpu fs-1 mb-3"></i>
+                    <h3 class="display-6 fw-bold mb-2">{{ stats.features }}</h3>
+                    <p class="mb-0">Fitur Analisis</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #ff9e00 0%, #ff9100 100%);">
+                    <i class="bi bi-people fs-1 mb-3"></i>
+                    <h3 class="display-6 fw-bold mb-2">{{ stats.users }}+</h3>
+                    <p class="mb-0">Pengguna Terdaftar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Prediction Form Section -->
+<section id="prediction-form" class="py-5" data-aos="fade-up">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">
+                <span class="text-gradient-primary">Form Prediksi</span> Kanker Paru-Paru
+            </h2>
+            <p class="lead text-gradient-primary mb-4">
+                Isi form berikut berdasarkan kondisi kesehatan Anda saat ini.<br>
+                Hasil prediksi akan tersedia dalam hitungan detik.
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-xl-10">
+                <div class="card border-0 shadow-lg overflow-hidden">
+                    <div class="card-header bg-gradient-primary text-white py-4">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="bi bi-clipboard2-pulse fs-1"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h3 class="card-title mb-1">Form Evaluasi Kesehatan</h3>
+                                <p class="card-text mb-0 opacity-75">Jawab pertanyaan berikut dengan jujur</p>
+                            </div>
+                            <div class="flex-shrink-0">
+                                <span class="badge bg-white text-primary p-2">
+                                    Langkah 1/3
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form action="{{ url_for('predict') }}" method="POST" id="predictionForm"
+                            class="needs-validation" novalidate>
+                            <div class="row">
+                                {% for feature in features %}
+                                {% if feature != 'ANXIETY_YELLOW_INTERACTION' %}
+                                {% set desc = descriptions.get(feature, {}) %}
+                                <div class="col-md-6 mb-4">
+                                    <div class="feature-card">
+                                        <div class="d-flex align-items-start mb-3">
+                                            <div class="flex-shrink-0">
+                                                <div class="feature-icon bg-primary bg-opacity-10 p-2 rounded">
+                                                    <i
+                                                        class="bi {{ desc.get('icon', 'bi-question-circle') }} text-primary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <label for="{{ feature }}" class="form-label fw-bold mb-1">
+                                                    {{ desc.get('title', feature.replace('_', ' ').title()) }}
+                                                </label>
+                                                <p class="text-muted small mb-0">
+                                                    {{ desc.get('description', '') }}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div class="btn-group w-100" role="group" aria-label="{{ feature }}">
+                                            <input type="radio" class="btn-check" name="{{ feature }}"
+                                                id="{{ feature }}_yes" value="YES" required>
+                                            <label class="btn btn-outline-success btn-lg" for="{{ feature }}_yes">
+                                                <i class="bi bi-check-circle me-2"></i>Ya
+                                            </label>
+
+                                            <input type="radio" class="btn-check" name="{{ feature }}"
+                                                id="{{ feature }}_no" value="NO" required>
+                                            <label class="btn btn-outline-danger btn-lg" for="{{ feature }}_no">
+                                                <i class="bi bi-x-circle me-2"></i>Tidak
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+
+                            <!-- Form Progress -->
+                            <div class="mt-5">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <small class="text-muted">Progress Form</small>
+                                    <div>
+                                        <span class="fw-bold">{{ features|length - 1 }}</span>
+                                        <small class="text-muted"> pertanyaan</small>
+                                    </div>
+                                </div>
+
+                                <div class="progress-container">
+                                    <div class="progress" style="height: 12px;">
+                                        <div class="progress-bar bg-primary progress-bar-striped progress-bar-animated"
+                                            role="progressbar" style="width: 0%" id="formProgress">
+                                            <div class="progress-text"></div>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between mt-2">
+                                        <small class="text-primary fw-bold" id="progressPercentage">0%</small>
+                                    </div>
+                                </div>
+
+                                <!-- Completion indicator -->
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="completion-indicator me-2">
+                                            <div class="indicator-dot"></div>
+                                        </div>
+                                        <small class="text-muted">Klik tombol radio untuk menjawab</small>
+                                    </div>
+                                    <div class="completion-stats">
+                                        <span class="badge bg-light text-dark">
+                                            <span id="answeredCount">0</span>/<span id="totalCount">{{ features|length -
+                                                1 }}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Completion Message Container -->
+                            <div id="completionMessage"></div>
+
+                            <!-- Form Actions -->
+                            <div class="d-flex justify-content-between mt-5">
+                                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn">
+                                    <i class="bi bi-play-circle me-2"></i>Mulai Analisis AI
+                                </button>
+                            </div>
+
+                            <!-- Form Info -->
+                            <div class="alert alert-info mt-4">
+                                <div class="d-flex">
+                                    <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                                    <div>
+                                        <h6 class="alert-heading">Informasi Penting</h6>
+                                        <p class="mb-0">
+                                            Semua data yang Anda masukkan aman dan terenkripsi.
+                                            Hasil prediksi akan muncul dalam beberapa detik setelah Anda submit form.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-5 bg-dark bg-opacity-25 rounded  mb-5" data-aos="fade-up">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Bagaimana Sistem Ini Bekerja</h2>
+            <p class="lead text-muted">Proses prediksi yang sederhana namun powerful</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4">
+                    <div class="step-number mb-3">
+                        <span
+                            class="badge bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            1
+                        </span>
+                    </div>
+                    <h4 class="h5 mb-3">Input Data</h4>
+                    <p class="text-muted">
+                        Masukkan gejala dan faktor risiko melalui form yang user-friendly.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4">
+                    <div class="step-number mb-3">
+                        <span
+                            class="badge bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            2
+                        </span>
+                    </div>
+                    <h4 class="h5 mb-3">Analisis AI</h4>
+                    <p class="text-muted">
+                        Model Random Forest menganalisis data dengan algoritma machine learning.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4">
+                    <div class="step-number mb-3">
+                        <span
+                            class="badge bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            3
+                        </span>
+                    </div>
+                    <h4 class="h5 mb-3">Hasil Prediksi</h4>
+                    <p class="text-muted">
+                        Dapatkan hasil prediksi dengan analisis risiko dan rekomendasi.
+                    </p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="text-center p-4">
+                    <div class="step-number mb-3">
+                        <span
+                            class="badge bg-primary rounded-circle d-inline-flex align-items-center justify-content-center"
+                            style="width: 60px; height: 60px; font-size: 1.5rem;">
+                            4
+                        </span>
+                    </div>
+                    <h4 class="h5 mb-3">Tindak Lanjut</h4>
+                    <p class="text-muted">
+                        Rekomendasi tindakan medis dan monitoring berdasarkan hasil.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Risk Levels Info -->
+<section class="py-5" data-aos="fade-up">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">Tingkat Risiko Kanker Paru-Paru</h2>
+            <p class="lead text-gradient-primary">Memahami hasil prediksi Anda</p>
+        </div>
+
+        <div class="row g-4">
+            {% for level, info in risk_levels.items() %}
+            <div class="col-md">
+                <div class="card border-0 h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <i class="bi {{ info.icon }} fs-1 text-{{ info.color }}"></i>
+                        </div>
+                        <h5 class="card-title mb-3">
+                            {% if level == 'very_low' %}Sangat Rendah
+                            {% elif level == 'low' %}Rendah
+                            {% elif level == 'medium' %}Sedang
+                            {% elif level == 'high' %}Tinggi
+                            {% elif level == 'very_high' %}Sangat Tinggi
+                            {% endif %}
+                        </h5>
+                        <p class="card-text text-muted mb-3">
+                            {{ info.min }}% - {{ info.max }}%
+                        </p>
+                        <div class="badge bg-{{ info.color }} bg-opacity-10 text-{{ info.color }} p-2">
+                            {% if level in ['very_low', 'low'] %}
+                            Risiko minimal, tetap monitor
+                            {% elif level == 'medium' %}
+                            Perlu evaluasi lebih lanjut
+                            {% else %}
+                            Segera konsultasi medis
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 mt-5" data-aos="fade-up">
+    <div class="container">
+        <div class="card border-0 bg-gradient-primary text-white overflow-hidden">
+            <div class="card-body p-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h2 class="display-6 fw-bold mb-3">Siap Memulai Prediksi?</h2>
+                        <p class="lead mb-4 opacity-75">
+                            Deteksi dini adalah kunci untuk pengobatan yang lebih efektif.
+                            Cek risiko Anda sekarang dalam 3 menit.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="#prediction-form" class="btn btn-light btn-lg px-4">
+                                <i class="bi bi-play-circle me-2"></i>Mulai Prediksi Gratis
+                            </a>
+                            <a href="{{ url_for('about') }}" class="btn btn-outline-light btn-lg px-4">
+                                <i class="bi bi-info-circle me-2"></i>Pelajari Lebih Lanjut
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center">
+                        <div class="position-relative">
+                            <i class="bi bi-shield-check" style="font-size: 8rem; opacity: 0.2;"></i>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <div class="display-4 fw-bold">92.5%</div>
+                                <small>Akurasi</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Form progress tracking
+        const form = document.getElementById('predictionForm');
+        const progressBar = document.getElementById('formProgress');
+        const progressText = progressBar.nextElementSibling.querySelector('.text-primary');
+        const radioButtons = form.querySelectorAll('input[type="radio"]');
+
+        // Group radios by feature name
+        const featureGroups = {};
+        radioButtons.forEach(radio => {
+            const name = radio.name;
+            if (!featureGroups[name]) {
+                featureGroups[name] = [];
+            }
+            featureGroups[name].push(radio);
+        });
+
+        const totalQuestions = Object.keys(featureGroups).length;
+
+        // Initialize progress
+        updateProgress();
+
+        // Update progress on radio change
+        radioButtons.forEach(radio => {
+            radio.addEventListener('change', function () {
+                updateProgress();
+                highlightAnsweredQuestion(this);
+            });
+        });
+
+        function updateProgress() {
+            let answered = 0;
+
+            // Check each feature group for answered status
+            Object.keys(featureGroups).forEach(featureName => {
+                const groupRadios = featureGroups[featureName];
+                let groupAnswered = false;
+
+                // Check if any radio in group is checked
+                groupRadios.forEach(radio => {
+                    if (radio.checked) {
+                        groupAnswered = true;
+                    }
+                });
+
+                if (groupAnswered) {
+                    answered++;
+                }
+            });
+
+            // Calculate and update progress
+            const progress = totalQuestions > 0 ? (answered / totalQuestions) * 100 : 0;
+            progressBar.style.width = progress + '%';
+
+            if (progressText) {
+                progressText.textContent = Math.round(progress) + '%';
+            }
+
+            // Update progress text in the progress bar itself
+            const progressBarText = progressBar.parentElement.querySelector('.progress-text');
+            if (progressBarText) {
+                progressBarText.textContent = `${answered} dari ${totalQuestions} pertanyaan terjawab`;
+            }
+
+            // Update submit button text
+            const submitBtn = document.getElementById('submitBtn');
+            if (progress === 100) {
+                submitBtn.innerHTML = '<i class="bi bi-rocket-takeoff me-2"></i>Lakukan Analisis AI';
+                submitBtn.classList.remove('btn-primary');
+                submitBtn.classList.add('btn-success');
+            } else {
+                submitBtn.innerHTML = '<i class="bi bi-play-circle me-2"></i>Mulai Analisis AI';
+                submitBtn.classList.remove('btn-success');
+                submitBtn.classList.add('btn-primary');
+            }
+
+            // Show/hide completion message
+            const completionMsg = document.getElementById('completionMessage');
+            if (completionMsg) {
+                if (progress === 100) {
+                    completionMsg.classList.remove('d-none');
+                    completionMsg.innerHTML = `
+                        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            <strong>Semua pertanyaan telah terjawab!</strong> Anda sekarang dapat melanjutkan ke analisis.
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                } else {
+                    completionMsg.classList.add('d-none');
+                }
+            }
+        }
+
+        function highlightAnsweredQuestion(radio) {
+            // Find the parent feature card
+            const featureCard = radio.closest('.feature-card');
+            if (featureCard) {
+                // Remove highlight from all cards first
+                document.querySelectorAll('.feature-card').forEach(card => {
+                    card.classList.remove('answered');
+                });
+
+                // Add highlight to answered cards
+                document.querySelectorAll('.feature-card').forEach(card => {
+                    const cardRadios = card.querySelectorAll('input[type="radio"]');
+                    let answered = false;
+
+                    cardRadios.forEach(cardRadio => {
+                        if (cardRadio.checked) {
+                            answered = true;
+                        }
+                    });
+
+                    if (answered) {
+                        card.classList.add('answered');
+                        card.style.borderColor = 'var(--success-color)';
+                        card.style.boxShadow = '0 5px 15px rgba(40, 167, 69, 0.2)';
+                    }
+                });
+            }
+        }
+
+        // Initialize all feature cards
+        document.querySelectorAll('.feature-card').forEach(card => {
+            const cardRadios = card.querySelectorAll('input[type="radio"]');
+            let answered = false;
+
+            cardRadios.forEach(radio => {
+                if (radio.checked) {
+                    answered = true;
+                }
+            });
+
+            if (answered) {
+                card.classList.add('answered');
+            }
+        });
+
+        // Form validation
+        form.addEventListener('submit', function (e) {
+            let valid = true;
+            const unansweredGroups = [];
+
+            // Check if all questions are answered
+            Object.keys(featureGroups).forEach(featureName => {
+                const groupRadios = featureGroups[featureName];
+                let groupAnswered = false;
+
+                groupRadios.forEach(radio => {
+                    if (radio.checked) {
+                        groupAnswered = true;
+                    }
+                });
+
+                if (!groupAnswered) {
+                    valid = false;
+                    unansweredGroups.push(featureName);
+                }
+            });
+
+            if (!valid) {
+                e.preventDefault();
+
+                // Highlight unanswered questions
+                document.querySelectorAll('.feature-card').forEach(card => {
+                    card.classList.remove('unanswered-highlight');
+                });
+
+                unansweredGroups.forEach(featureName => {
+                    const featureInput = document.querySelector(`input[name="${featureName}"]`);
+                    if (featureInput) {
+                        const featureCard = featureInput.closest('.feature-card');
+                        if (featureCard) {
+                            featureCard.classList.add('unanswered-highlight');
+                            featureCard.style.animation = 'shake 0.5s';
+                            featureCard.style.borderColor = 'var(--danger-color)';
+
+                            setTimeout(() => {
+                                featureCard.style.animation = '';
+                            }, 500);
+                        }
+                    }
+                });
+
+                showToast(`Masih ada ${unansweredGroups.length} pertanyaan yang belum dijawab.`, 'warning');
+
+                // Scroll to first unanswered question
+                if (unansweredGroups.length > 0) {
+                    const firstUnanswered = document.querySelector(`input[name="${unansweredGroups[0]}"]`);
+                    if (firstUnanswered) {
+                        const featureCard = firstUnanswered.closest('.feature-card');
+                        if (featureCard) {
+                            featureCard.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center'
+                            });
+                        }
+                    }
+                }
+            } else {
+                // Show loading state
+                const submitBtn = document.getElementById('submitBtn');
+                const originalHTML = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Memproses...';
+                submitBtn.disabled = true;
+
+                // Add slight delay to show loading state
+                setTimeout(() => {
+                    // Re-enable button (form will submit)
+                    submitBtn.innerHTML = originalHTML;
+                    submitBtn.disabled = false;
+                }, 100);
+            }
+        });
+
+        // Reset form function
+        window.resetForm = function () {
+            if (confirm('Apakah Anda yakin ingin mengosongkan semua jawaban? Semua progress akan hilang.')) {
+                form.reset();
+
+                // Reset progress bar
+                progressBar.style.width = '0%';
+                if (progressText) {
+                    progressText.textContent = '0%';
+                }
+
+                // Reset feature cards
+                document.querySelectorAll('.feature-card').forEach(card => {
+                    card.classList.remove('answered', 'unanswered-highlight');
+                    card.style.borderColor = '';
+                    card.style.boxShadow = '';
+                });
+
+                // Reset submit button
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.innerHTML = '<i class="bi bi-play-circle me-2"></i>Mulai Analisis AI';
+                submitBtn.classList.remove('btn-success');
+                submitBtn.classList.add('btn-primary');
+
+                // Hide completion message
+                const completionMsg = document.getElementById('completionMessage');
+                if (completionMsg) {
+                    completionMsg.classList.add('d-none');
+                }
+
+                showToast('Form telah direset. Semua jawaban telah dihapus.', 'info');
+            }
+        };
+
+        // Add completion message container if not exists
+        if (!document.getElementById('completionMessage')) {
+            const completionContainer = document.createElement('div');
+            completionContainer.id = 'completionMessage';
+            completionContainer.className = 'd-none';
+            form.parentElement.appendChild(completionContainer);
+        }
+
+        // Smooth scroll to form
+        document.querySelectorAll('a[href="#prediction-form"]').forEach(link => {
+            link.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+
+        // Auto-save feature (optional)
+        let autoSaveTimeout;
+        form.addEventListener('change', function () {
+            // Clear previous timeout
+            clearTimeout(autoSaveTimeout);
+
+            // Set new timeout
+            autoSaveTimeout = setTimeout(function () {
+                saveFormProgress();
+            }, 2000);
+        });
+
+        function saveFormProgress() {
+            // Get form data
+            const formData = new FormData(form);
+            const answers = {};
+
+            // Convert to object
+            for (let [key, value] of formData.entries()) {
+                answers[key] = value;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('lungCancerFormAnswers', JSON.stringify(answers));
+            localStorage.setItem('lungCancerFormTimestamp', new Date().toISOString());
+
+            console.log('Form progress auto-saved');
+        }
+
+        // Load saved progress on page load
+        function loadSavedProgress() {
+            const savedAnswers = localStorage.getItem('lungCancerFormAnswers');
+            const savedTimestamp = localStorage.getItem('lungCancerFormTimestamp');
+
+            if (savedAnswers && savedTimestamp) {
+                const answers = JSON.parse(savedAnswers);
+                const timestamp = new Date(savedTimestamp);
+                const now = new Date();
+                const hoursDiff = Math.abs(now - timestamp) / 36e5; // hours
+
+                // Only load if saved within 24 hours
+                if (hoursDiff < 24) {
+                    // Apply saved answers
+                    Object.keys(answers).forEach(featureName => {
+                        const value = answers[featureName];
+                        const radio = document.querySelector(`input[name="${featureName}"][value="${value}"]`);
+                        if (radio) {
+                            radio.checked = true;
+                        }
+                    });
+
+                    // Update progress
+                    updateProgress();
+
+                    showToast(`Progress sebelumnya (${timestamp.toLocaleTimeString()}) telah dimuat.`, 'info');
+                } else {
+                    // Clear old data
+                    localStorage.removeItem('lungCancerFormAnswers');
+                    localStorage.removeItem('lungCancerFormTimestamp');
+                }
+            }
+        }
+
+        // Load saved progress
+        loadSavedProgress();
+
+        // Clear saved progress on form submit
+        form.addEventListener('submit', function () {
+            localStorage.removeItem('lungCancerFormAnswers');
+            localStorage.removeItem('lungCancerFormTimestamp');
+        });
+    });
+
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'warning' ? 'bi-exclamation-triangle' : 'bi-info-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+
+        // Create container if it doesn't exist
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+        }
+
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+
+        toast.addEventListener('hidden.bs.toast', function () {
+            toast.remove();
+        });
+    }
+</script>
+
+<style>
+    /* Add CSS animations for progress bar */
+    .progress-bar-animated {
+        background-image: linear-gradient(45deg,
+                rgba(255, 255, 255, 0.15) 25%,
+                transparent 25%,
+                transparent 50%,
+                rgba(255, 255, 255, 0.15) 50%,
+                rgba(255, 255, 255, 0.15) 75%,
+                transparent 75%,
+                transparent);
+        background-size: 1rem 1rem;
+        animation: progress-bar-stripes 1s linear infinite;
+    }
+
+    @keyframes progress-bar-stripes {
+        0% {
+            background-position: 1rem 0;
+        }
+
+        100% {
+            background-position: 0 0;
+        }
+    }
+
+    /* Feature card states */
+    .feature-card.answered {
+        border-color: var(--success-color) !important;
+        background: rgba(40, 167, 69, 0.02);
+    }
+
+    .feature-card.unanswered-highlight {
+        border-color: var(--danger-color) !important;
+        background: rgba(220, 53, 69, 0.02);
+        animation: pulse-danger 0.5s ease-in-out;
+    }
+
+    /* Shake animation for unanswered questions */
+    @keyframes shake {
+
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+
+        10%,
+        30%,
+        50%,
+        70%,
+        90% {
+            transform: translateX(-5px);
+        }
+
+        20%,
+        40%,
+        60%,
+        80% {
+            transform: translateX(5px);
+        }
+    }
+
+    /* Pulse animation for answered questions */
+    @keyframes pulse-success {
+        0% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+        }
+    }
+
+    @keyframes pulse-danger {
+        0% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+        }
+    }
+
+    /* Progress bar container improvements */
+    .progress-container {
+        position: relative;
+        margin: 2rem 0;
+    }
+
+    .progress-text {
+        position: absolute;
+        width: 100%;
+        text-align: center;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 0.875rem;
+        color: var(--bs-white);
+        font-weight: 500;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        pointer-events: none;
+    }
+
+    /* Responsive improvements */
+    @media (max-width: 768px) {
+        .btn-group .btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .feature-card {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}

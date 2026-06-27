@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar - LungCancerAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card border-0 shadow-lg animate__animated animate__fadeIn">
+                <div class="card-header bg-gradient-primary text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-plus me-2"></i>
+                        Buat Akun Baru
+                    </h3>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form action="{{ url_for('register') }}" method="POST" id="registerForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="username" class="form-label fw-bold">
+                                    <i class="bi bi-person me-1"></i>Username
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-at text-muted"></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="username" 
+                                           name="username"
+                                           placeholder="pilih username"
+                                           required
+                                           minlength="3">
+                                </div>
+                                <small class="form-text text-muted">
+                                    Minimal 3 karakter, hanya huruf dan angka
+                                </small>
+                                <div id="usernameFeedback" class="invalid-feedback"></div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="bi bi-envelope me-1"></i>Email
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-envelope-fill text-muted"></i>
+                                    </span>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="email"
+                                           placeholder="nama@email.com"
+                                           required>
+                                </div>
+                                <div id="emailFeedback" class="invalid-feedback"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="full_name" class="form-label fw-bold">
+                                <i class="bi bi-person-badge me-1"></i>Nama Lengkap
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-card-text text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="full_name" 
+                                       name="full_name"
+                                       placeholder="Nama lengkap Anda">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label for="password" class="form-label fw-bold">
+                                    <i class="bi bi-lock me-1"></i>Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-key-fill text-muted"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password" 
+                                           name="password"
+                                           placeholder="Minimal 6 karakter"
+                                           required
+                                           minlength="6">
+                                    <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="progress mt-2" style="height: 5px;">
+                                    <div class="progress-bar" id="passwordStrength" 
+                                         role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <small class="form-text text-muted" id="passwordStrengthText">
+                                    Kekuatan password: lemah
+                                </small>
+                            </div>
+                            
+                            <div class="col-md-6 mb-4">
+                                <label for="confirm_password" class="form-label fw-bold">
+                                    <i class="bi bi-lock-fill me-1"></i>Konfirmasi Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="bi bi-key text-muted"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="confirm_password" 
+                                           name="confirm_password"
+                                           placeholder="Ulangi password"
+                                           required>
+                                    <button class="btn btn-outline-secondary" type="button" id="toggleConfirmPassword">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                                <div id="passwordMatch" class="invalid-feedback">
+                                    Password tidak cocok
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    Saya setuju dengan 
+                                    <a href="#" class="text-decoration-none">Syarat & Ketentuan</a> 
+                                    dan 
+                                    <a href="#" class="text-decoration-none">Kebijakan Privasi</a>
+                                </label>
+                                <div class="invalid-feedback">
+                                    Anda harus menyetujui syarat dan ketentuan
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                                <i class="bi bi-person-plus-fill me-2"></i>Daftar Sekarang
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="mb-0">
+                                Sudah punya akun?
+                                <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">
+                                    Login di sini
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center bg-light py-3">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Data Anda aman dan tidak akan dibagikan
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('registerForm');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+        const passwordStrength = document.getElementById('passwordStrength');
+        const passwordStrengthText = document.getElementById('passwordStrengthText');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        // Initialize password strength to 0
+        if (passwordStrength) {
+            passwordStrength.style.width = '0%';
+        }
+        
+        // Toggle password visibility
+        function setupPasswordToggle(buttonId, inputId) {
+            const button = document.getElementById(buttonId);
+            const input = document.getElementById(inputId);
+            
+            if (button && input) {
+                button.addEventListener('click', function() {
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+                });
+            }
+        }
+        
+        setupPasswordToggle('togglePassword', 'password');
+        setupPasswordToggle('toggleConfirmPassword', 'confirm_password');
+        
+        // Check password strength
+        function checkPasswordStrength(pass) {
+            if (!pass) {
+                return {percentage: 0, text: 'Masukkan password', color: 'secondary'};
+            }
+            
+            let strength = 0;
+            
+            if (pass.length >= 8) strength++;
+            if (pass.match(/[a-z]/) && pass.match(/[A-Z]/)) strength++;
+            if (pass.match(/\d/)) strength++;
+            if (pass.match(/[^a-zA-Z\d]/)) strength++;
+            
+            switch(strength) {
+                case 0:
+                    return {percentage: 25, text: 'Sangat Lemah', color: 'danger'};
+                case 1:
+                    return {percentage: 25, text: 'Lemah', color: 'danger'};
+                case 2:
+                    return {percentage: 50, text: 'Cukup', color: 'warning'};
+                case 3:
+                    return {percentage: 75, text: 'Baik', color: 'info'};
+                case 4:
+                    return {percentage: 100, text: 'Sangat Baik', color: 'success'};
+                default:
+                    return {percentage: 0, text: '', color: 'secondary'};
+            }
+        }
+        
+        // Update password strength
+        if (password && passwordStrength && passwordStrengthText) {
+            password.addEventListener('input', function() {
+                const pass = this.value;
+                const result = checkPasswordStrength(pass);
+                
+                passwordStrength.style.width = result.percentage + '%';
+                passwordStrength.className = 'progress-bar bg-' + result.color;
+                passwordStrengthText.textContent = 'Kekuatan password: ' + result.text;
+                passwordStrengthText.className = 'form-text text-' + result.color;
+                
+                // Check password match
+                checkPasswordMatch();
+            });
+        }
+        
+        // Check password match
+        function checkPasswordMatch() {
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (password && confirmPassword) {
+                if (confirmPassword.value && password.value !== confirmPassword.value) {
+                    confirmPassword.classList.add('is-invalid');
+                    if (matchDiv) matchDiv.style.display = 'block';
+                    return false;
+                } else {
+                    confirmPassword.classList.remove('is-invalid');
+                    if (matchDiv) matchDiv.style.display = 'none';
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        if (confirmPassword) {
+            confirmPassword.addEventListener('input', checkPasswordMatch);
+        }
+        
+        // Check username availability
+        let usernameTimeout;
+        const usernameInput = document.getElementById('username');
+        const usernameFeedback = document.getElementById('usernameFeedback');
+        
+        if (usernameInput && usernameFeedback) {
+            usernameInput.addEventListener('input', function() {
+                clearTimeout(usernameTimeout);
+                
+                const username = this.value;
+                if (username.length >= 3) {
+                    usernameTimeout = setTimeout(() => {
+                        const isValid = /^[a-zA-Z0-9_]+$/.test(username);
+                        
+                        if (!isValid) {
+                            usernameInput.classList.add('is-invalid');
+                            usernameFeedback.textContent = 'Username hanya boleh mengandung huruf, angka, dan underscore';
+                            usernameFeedback.style.display = 'block';
+                        } else {
+                            usernameInput.classList.remove('is-invalid');
+                            usernameInput.classList.add('is-valid');
+                            usernameFeedback.style.display = 'none';
+                        }
+                    }, 500);
+                }
+            });
+        }
+        
+        // Form validation
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                let valid = true;
+                
+                // Check required fields
+                const requiredFields = form.querySelectorAll('[required]');
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.classList.add('is-invalid');
+                        valid = false;
+                    } else {
+                        field.classList.remove('is-invalid');
+                    }
+                });
+                
+                // Check password match
+                if (!checkPasswordMatch()) {
+                    valid = false;
+                }
+                
+                // Check terms agreement
+                const terms = document.getElementById('terms');
+                if (terms && !terms.checked) {
+                    terms.classList.add('is-invalid');
+                    valid = false;
+                } else if (terms) {
+                    terms.classList.remove('is-invalid');
+                }
+                
+                if (!valid) {
+                    e.preventDefault();
+                    
+                    // Show error message
+                    const firstInvalid = form.querySelector('.is-invalid');
+                    if (firstInvalid) {
+                        firstInvalid.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'center'
+                        });
+                        firstInvalid.focus();
+                    }
+                    
+                    // Show toast
+                    showToast('Harap periksa kembali formulir Anda.', 'warning');
+                } else {
+                    // Show loading state
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Mendaftarkan...';
+                        submitBtn.disabled = true;
+                    }
+                }
+            });
+        }
+        
+        // Real-time validation
+        if (form) {
+            form.addEventListener('input', function(e) {
+                const target = e.target;
+                
+                if (target.hasAttribute('required') && target.value.trim()) {
+                    target.classList.remove('is-invalid');
+                    target.classList.add('is-valid');
+                }
+            });
+        }
+    });
+    
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.setAttribute('role', 'alert');
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi ${type === 'success' ? 'bi-check-circle' : type === 'warning' ? 'bi-exclamation-triangle' : 'bi-info-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        let container = document.getElementById('toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+            document.body.appendChild(container);
+        }
+        
+        container.appendChild(toast);
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', function () {
+            toast.remove();
+        });
+    }
+</script>
+{% endblock %}

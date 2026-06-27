@@ -1,0 +1,127 @@
+<!-- Header Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-glass">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+            <div class="logo-icon me-2">
+                <i class="bi bi-lungs-fill"></i>
+            </div>
+            <div>
+                <span class="fw-bold fs-4">LungCancer</span>
+                <span class="text-primary fw-bold fs-4">AI</span>
+                <small class="d-block text-muted" style="font-size: 0.7rem; line-height: 1;">Prediction System</small>
+            </div>
+        </a>
+
+        <!-- Mobile Toggle Button -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">
+                        <i class="bi bi-house-door me-1"></i> Home
+                    </a>
+                </li>
+                
+                {% if current_user %}
+                <!-- Protected Routes - Only for logged in users -->
+                <!-- <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                    </a>
+                </li> -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'history' %}active{% endif %}" href="{{ url_for('history') }}">
+                        <i class="bi bi-clock-history me-1"></i> Riwayat
+                    </a>
+                </li>
+                {% endif %}
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.endpoint == 'about' %}active{% endif %}" href="{{ url_for('about') }}">
+                        <i class="bi bi-info-circle me-1"></i> Tentang
+                    </a>
+                </li>
+            </ul>
+
+            <!-- User Actions -->
+            <div class="d-flex align-items-center ms-lg-3 mt-3 mt-lg-0">
+                {% if current_user %}
+                <!-- User is logged in -->
+                <div class="dropdown">
+                    <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-2"></i>
+                        <span class="d-none d-md-inline">{{ current_user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('dashboard') }}">
+                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('history') }}">
+                                <i class="bi bi-clock-history me-2"></i>Riwayat Prediksi
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="{{ url_for('settings') }}">
+                                <i class="bi bi-gear me-2"></i>Pengaturan
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger" href="{{ url_for('logout') }}">
+                                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <!-- User is not logged in -->
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light">
+                        <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">
+                        <i class="bi bi-person-plus me-1"></i>Daftar
+                    </a>
+                </div>
+                {% endif %}
+                
+                <!-- Theme Toggle -->
+                <button class="btn btn-outline-light ms-2" id="themeToggle" title="Toggle Theme">
+                    <i class="bi bi-moon-stars" id="themeIcon"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Stats Bar -->
+<div class="stats-bar py-2 bg-dark bg-opacity-50">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-6 col-md-3">
+                <small class="text-muted">Akurasi Model</small>
+                <div class="fw-bold text-success">92.5%</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <small class="text-muted">Prediksi Hari Ini</small>
+                <div class="fw-bold text-info">42</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <small class="text-muted">Total Prediksi</small>
+                <div class="fw-bold text-warning">1,500</div>
+            </div>
+            <div class="col-6 col-md-3">
+                <small class="text-muted">Pengguna</small>
+                <div class="fw-bold text-primary">{% if current_user %}Online{% else %}Guest{% endif %}</div>
+            </div>
+        </div>
+    </div>
+</div>

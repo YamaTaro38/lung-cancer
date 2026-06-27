@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Prediksi - LungCancerAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Header -->
+    <div class="row mb-5">
+        <div class="col">
+            <h1 class="display-5 fw-bold mb-3">
+                <i class="bi bi-clock-history me-2"></i>
+                Riwayat Prediksi
+            </h1>
+            <p class="lead text-gradient-primary mb-0">
+                Lihat dan kelola semua prediksi yang telah Anda lakukan.
+            </p>
+        </div>
+        <div class="col-auto">
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-filter me-2"></i>Filter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="filterPredictions('all')">Semua</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterPredictions('positive')">Positif</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterPredictions('negative')">Negatif</a></li>
+                    <li>
+                        <hr class="dropdown-divider">
+                    </li>
+                    <li><a class="dropdown-item" href="#" onclick="filterPredictions('recent')">Terbaru</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="filterPredictions('oldest')">Terlama</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-primary mb-2">{{ stats.total }}</div>
+                    <div class="text-muted">Total Prediksi</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-success mb-2">{{ stats.negative }}</div>
+                    <div class="text-muted">Negatif</div>
+                    <small class="text-muted">{{ (100 - stats.positive_rate)|round(1) if stats.total > 0 else 0
+                        }}%</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-danger mb-2">{{ stats.positive }}</div>
+                    <div class="text-muted">Positif</div>
+                    <small class="text-muted">{{ stats.positive_rate }}%</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 fw-bold text-warning mb-2">{{ stats.avg_risk }}%</div>
+                    <div class="text-muted">Rata-rata Risiko</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Predictions List -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-0">
+            {% if predictions %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" id="predictionsTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Tanggal</th>
+                            <th>Hasil</th>
+                            <th>Risiko</th>
+                            <th>Tingkat</th>
+                            <th>Keyakinan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in predictions %}
+                        {# Parse JSON data manually #}
+                        {% set probabilities = pred.probabilities if pred.probabilities is string else (pred.probabilities if pred.probabilities else '{"no_cancer": 0, "cancer": 0}') %}
+                        {% set top_contributors = pred.top_contributors if pred.top_contributors is string else (pred.top_contributors if pred.top_contributors else '[]') %}
+                        {% set input_features = pred.input_features if pred.input_features is string else (pred.input_features if pred.input_features else '[]') %}
+                        {% set recommendations = pred.recommendations if pred.recommendations is string else (pred.recommendations if pred.recommendations else '{}') %}
+                        
+                        <tr data-risk-level="{{ pred.risk_level }}"
+                            data-probabilities="{{ probabilities|tojson|safe }}"
+                            data-top-contributors="{{ top_contributors|tojson|safe }}"
+                            data-input-features="{{ input_features|tojson|safe }}"
+                            data-recommendations="{{ recommendations|tojson|safe }}">
+                            <td class="fw-bold">#{{ pred.id }}</td>
+                            <td>{{ pred.timestamp[:16] if pred.timestamp else 'N/A' }}</td>
+                            <td>
+                                <span class="badge bg-{% if pred.result == 'POSITIF' %}danger{% else %}success{% endif %}">
+                                    {{ pred.result }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 me-2" style="height: 6px;">
+                                        <div class="progress-bar bg-{{ pred.risk_level|replace('_', '-') }}" 
+                                            style="width: {{ pred.risk_score }}%"></div>
+                                    </div>
+                                    <span class="fw-bold">{{ pred.risk_score }}%</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-{{ pred.risk_level|replace('_', '-') }}">
+                                    {% if pred.risk_level == 'very_low' %}Sangat Rendah
+                                    {% elif pred.risk_level == 'low' %}Rendah
+                                    {% elif pred.risk_level == 'medium' %}Sedang
+                                    {% elif pred.risk_level == 'high' %}Tinggi
+                                    {% elif pred.risk_level == 'very_high' %}Sangat Tinggi
+                                    {% else %}Unknown
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td>{{ pred.confidence }}%</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#detailModal"
+                                            onclick="showPredictionDetail({{ pred.id }}, this.closest('tr'))">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success"
+                                            onclick="exportPrediction({{ pred.id }})">
+                                        <i class="bi bi-download"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger"
+                                            onclick="deletePrediction({{ pred.id }})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-clock-history fs-1 text-muted mb-3"></i>
+                <h5 class="text-muted mb-3">Belum ada riwayat prediksi</h5>
+                <p class="text-muted mb-4">Mulailah melakukan prediksi untuk melihat riwayat di sini.</p>
+                <a href="{{ url_for('predict') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>Buat Prediksi
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if predictions %}
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="text-gradient-primary">
+            Menampilkan {{ predictions|length }} dari {{ stats.total }} prediksi
+        </div>
+        <nav>
+            <ul class="pagination mb-0">
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" tabindex="-1">Previous</a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="#">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-clipboard-data me-2"></i>
+                    Detail Prediksi <span id="detailId"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detailContent">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-primary" onclick="printDetail()">
+                    <i class="bi bi-printer me-2"></i>Cetak
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    Konfirmasi Hapus
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin menghapus prediksi ini?</p>
+                <p class="text-muted small">Tindakan ini tidak dapat dibatalkan.</p>
+                <input type="hidden" id="deletePredictionId">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="bi bi-trash me-2"></i>Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentPredictionId = null;
+
+    function filterPredictions(filter) {
+        const rows = document.querySelectorAll('#predictionsTable tbody tr');
+
+        rows.forEach(row => {
+            let show = true;
+
+            switch (filter) {
+                case 'positive':
+                    show = row.querySelector('.badge').textContent.includes('POSITIF');
+                    break;
+                case 'negative':
+                    show = row.querySelector('.badge').textContent.includes('NEGATIF');
+                    break;
+                case 'high-risk':
+                    show = row.getAttribute('data-risk-level').includes('high');
+                    break;
+                case 'low-risk':
+                    show = row.getAttribute('data-risk-level').includes('low');
+                    break;
+            }
+
+            row.style.display = show ? '' : 'none';
+        });
+
+        showToast(`Menampilkan prediksi ${filter === 'all' ? 'semua' : filter}`, 'info');
+    }
+
+    function showPredictionDetail(id, data) {
+        currentPredictionId = id;
+
+        document.getElementById('detailId').textContent = `#${id}`;
+
+        const content = document.getElementById('detailContent');
+
+        // Parse JSON data jika dalam bentuk string
+        let predictionData;
+        try {
+            if (typeof data === 'string') {
+                predictionData = JSON.parse(data);
+            } else {
+                predictionData = data;
+            }
+        } catch (e) {
+            predictionData = {
+                probabilities: { no_cancer: 0, cancer: 0 },
+                top_contributors: [],
+                input_features: [],
+                recommendations: {}
+            };
+        }
+
+        // Ensure all data exists
+        const probabilities = predictionData.probabilities || { no_cancer: 0, cancer: 0 };
+        const topContributors = predictionData.top_contributors || [];
+        const inputFeatures = predictionData.input_features || [];
+        const recommendations = predictionData.recommendations || {};
+
+        // Format the data for display
+        const html = `
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Probabilitas</h6>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Tidak Kanker</span>
+                            <span class="fw-bold">${probabilities.no_cancer || 0}%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 10px;">
+                            <div class="progress-bar bg-success" style="width: ${probabilities.no_cancer || 0}%"></div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Kanker Paru-Paru</span>
+                            <span class="fw-bold">${probabilities.cancer || 0}%</span>
+                        </div>
+                        <div class="progress mb-3" style="height: 10px;">
+                            <div class="progress-bar bg-danger" style="width: ${probabilities.cancer || 0}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Faktor Kontributor</h6>
+                        ${topContributors.slice(0, 3).map(contributor => `
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>${contributor.title || contributor.name || 'Unknown'}</span>
+                                <span class="fw-bold">${(contributor.importance || 0).toFixed(1)}%</span>
+                            </div>
+                            <div class="progress mb-2" style="height: 6px;">
+                                <div class="progress-bar bg-info" style="width: ${contributor.importance || 0}%"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Gejala yang Dilaporkan</h6>
+                        <div class="row">
+                            ${inputFeatures.filter(f => f.value === 'Ya').slice(0, 6).map(feature => `
+                                <div class="col-6 mb-2">
+                                    <span class="badge bg-primary">${feature.description || feature.feature || 'Unknown'}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-muted mb-2">Rekomendasi</h6>
+                        <ul class="list-unstyled">
+                            ${Object.values(recommendations).flat().slice(0, 3).map(rec => `
+                                <li class="mb-1">
+                                    <i class="bi bi-check-circle text-success me-2"></i>
+                                    <small>${rec}</small>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        content.innerHTML = html;
+    }
+
+    function exportPrediction(id) {
+        // In a real app, this would make an API call
+        showToast(`Mengekspor prediksi #${id}...`, 'info');
+
+        // Simulate export
+        setTimeout(() => {
+            showToast('Prediksi berhasil diekspor sebagai PDF', 'success');
+        }, 1500);
+    }
+
+    function deletePrediction(id) {
+        document.getElementById('deletePredictionId').value = id;
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+
+    function confirmDelete() {
+        const id = document.getElementById('deletePredictionId').value;
+
+        // In a real app, this would make an API call
+        showToast(`Menghapus prediksi #${id}...`, 'info');
+
+        // Simulate delete
+        setTimeout(() => {
+            showToast('Prediksi berhasil dihapus', 'success');
+
+            // Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            modal.hide();
+
+            // Remove from table
+            const row = document.querySelector(`tr[data-prediction-id="${id}"]`);
+            if (row) {
+                row.remove();
+            }
+        }, 1500);
+    }
+
+    function printDetail() {
+        const printContent = document.getElementById('detailContent').innerHTML;
+        const printWindow = window.open('', '_blank');
+
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Detail Prediksi #${currentPredictionId}</title>
+                    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+                    <style>
+                        body { padding: 20px; }
+                        @media print {
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h3>Detail Prediksi #${currentPredictionId}</h3>
+                    ${printContent}
+                    <div class="no-print mt-4">
+                        <button onclick="window.print()" class="btn btn-primary">Cetak</button>
+                        <button onclick="window.close()" class="btn btn-secondary">Tutup</button>
+                    </div>
+                </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+    }
+
+    // Add data-prediction-id to rows
+    document.addEventListener('DOMContentLoaded', function () {
+        const rows = document.querySelectorAll('#predictionsTable tbody tr');
+        rows.forEach((row, index) => {
+            const id = row.querySelector('td').textContent.replace('#', '');
+            row.setAttribute('data-prediction-id', id);
+
+            // Attach click event for detail modal
+            const detailBtn = row.querySelector('button[data-bs-target="#detailModal"]');
+            if (detailBtn) {
+                detailBtn.addEventListener('click', function () {
+                    // Get data from data attributes
+                    const rowData = {
+                        probabilities: JSON.parse(row.getAttribute('data-probabilities') || '{"no_cancer": 0, "cancer": 0}'),
+                        top_contributors: JSON.parse(row.getAttribute('data-top-contributors') || '[]'),
+                        input_features: JSON.parse(row.getAttribute('data-input-features') || '[]'),
+                        recommendations: JSON.parse(row.getAttribute('data-recommendations') || '{}')
+                    };
+                    showPredictionDetail(id, rowData);
+                });
+            }
+        });
+
+        // Parse JSON data from row attributes
+        rows.forEach(row => {
+            try {
+                // These attributes will be set in the template
+                const probabilities = row.getAttribute('data-probabilities');
+                const topContributors = row.getAttribute('data-top-contributors');
+                const inputFeatures = row.getAttribute('data-input-features');
+                const recommendations = row.getAttribute('data-recommendations');
+
+                if (!probabilities) {
+                    // Set default data attributes if not exists
+                    row.setAttribute('data-probabilities', JSON.stringify({ no_cancer: 50, cancer: 50 }));
+                    row.setAttribute('data-top-contributors', JSON.stringify([]));
+                    row.setAttribute('data-input-features', JSON.stringify([]));
+                    row.setAttribute('data-recommendations', JSON.stringify({}));
+                }
+            } catch (e) {
+                console.error('Error parsing row data:', e);
+            }
+        });
+    });
+</script>
+{% endblock %}

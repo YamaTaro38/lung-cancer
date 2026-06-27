@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Login - LungCancerAI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-lg animate__animated animate__fadeIn">
+                <div class="card-header bg-gradient-primary text-white text-center py-4">
+                    <h3 class="mb-0">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Login ke Akun Anda
+                    </h3>
+                </div>
+                
+                <div class="card-body p-4 p-md-5">
+                    <form action="{{ url_for('login') }}" method="POST">
+                        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+                        
+                        <div class="mb-4">
+                            <label for="username" class="form-label fw-bold">
+                                <i class="bi bi-person me-1"></i>Username
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-person-fill text-muted"></i>
+                                </span>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="username" 
+                                       name="username"
+                                       placeholder="Masukkan username"
+                                       required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-bold">
+                                <i class="bi bi-lock me-1"></i>Password
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-key-fill text-muted"></i>
+                                </span>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password"
+                                       placeholder="Masukkan password"
+                                       required>
+                                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">
+                                Ingat saya
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid mb-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                            </button>
+                        </div>
+                        
+                        <div class="text-center">
+                            <p class="mb-2">
+                                Belum punya akun?
+                                <a href="{{ url_for('register') }}" class="text-decoration-none fw-bold">
+                                    Daftar di sini
+                                </a>
+                            </p>
+                            <p class="mb-0">
+                                <a href="{{ url_for('home') }}" class="text-decoration-none">
+                                    <i class="bi bi-arrow-left me-1"></i>Kembali ke Home
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="card-footer text-center bg-light py-3">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        Data Anda aman dan terenkripsi
+                    </small>
+                </div>
+            </div>
+            
+            <!-- Demo Account Info -->
+            <div class="alert alert-info mt-4">
+                <div class="d-flex">
+                    <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <h6 class="alert-heading mb-2">Akun Demo</h6>
+                        <p class="mb-1">
+                            <strong>Username:</strong> admin<br>
+                            <strong>Password:</strong> admin123
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle password visibility
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        
+        if (togglePassword && passwordInput) {
+            togglePassword.addEventListener('click', function() {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                // Toggle icon
+                const icon = this.querySelector('i');
+                if (type === 'password') {
+                    icon.className = 'bi bi-eye';
+                } else {
+                    icon.className = 'bi bi-eye-slash';
+                }
+            });
+        }
+        
+        // Auto focus on username field
+        const usernameInput = document.getElementById('username');
+        if (usernameInput) {
+            usernameInput.focus();
+        }
+    });
+</script>
+{% endblock %}

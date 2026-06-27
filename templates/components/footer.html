@@ -1,0 +1,119 @@
+<!-- Footer -->
+<footer class="footer bg-dark bg-gradient mt-auto">
+    <div class="container py-5">
+        <div class="row">
+            <!-- Company Info -->
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <div class="footer-brand mb-3">
+                    <i class="bi bi-lungs-fill fs-2 text-primary me-2"></i>
+                    <span class="fw-bold fs-4">LungCancer</span>
+                    <span class="text-primary fw-bold fs-4">AI</span>
+                </div>
+                <p class="text-muted mb-4">
+                    Sistem prediksi kanker paru-paru berbasis Artificial Intelligence 
+                    untuk deteksi dini dan pencegahan.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="btn btn-sm btn-outline-light me-2">
+                        <i class="bi bi-twitter"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-light me-2">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-light me-2">
+                        <i class="bi bi-linkedin"></i>
+                    </a>
+                    <a href="#" class="btn btn-sm btn-outline-light">
+                        <i class="bi bi-github"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-4 mb-4 mb-md-0">
+                <h5 class="text-white mb-3">Navigasi</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="{{ url_for('home') }}" class="text-muted text-decoration-none">Home</a></li>
+                    <li class="mb-2"><a href="{{ url_for('predict') }}" class="text-muted text-decoration-none">Prediksi</a></li>
+                    <li class="mb-2"><a href="{{ url_for('dashboard') }}" class="text-muted text-decoration-none">Dashboard</a></li>
+                    <li class="mb-2"><a href="{{ url_for('history') }}" class="text-muted text-decoration-none">Riwayat</a></li>
+                    <li class="mb-2"><a href="{{ url_for('about') }}" class="text-muted text-decoration-none">Tentang</a></li>
+                </ul>
+            </div>
+
+            <!-- Resources -->
+            <div class="col-lg-3 col-md-4 mb-4 mb-md-0">
+                <h5 class="text-white mb-3">Resources</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Dokumentasi API</a></li>
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Panduan Penggunaan</a></li>
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Penelitian Medis</a></li>
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">FAQ</a></li>
+                    <li class="mb-2"><a href="#" class="text-muted text-decoration-none">Support</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact -->
+            <div class="col-lg-3 col-md-4">
+                <h5 class="text-white mb-3">Kontak</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="bi bi-envelope me-2 text-primary"></i>
+                        <span class="text-muted">support@lungcancerai.com</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-telephone me-2 text-primary"></i>
+                        <span class="text-muted">+62 21 1234 5678</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-geo-alt me-2 text-primary"></i>
+                        <span class="text-muted">Jakarta, Indonesia</span>
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-clock me-2 text-primary"></i>
+                        <span class="text-muted">Mon-Fri 9:00-17:00</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <hr class="my-4 border-secondary">
+
+        <!-- Bottom Footer -->
+        <div class="row">
+            <div class="col-md-6">
+                <p class="text-muted mb-0">
+                    &copy; 2024 LungCancerAI. All rights reserved.
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <ul class="list-inline mb-0">
+                    <li class="list-inline-item me-3">
+                        <a href="#" class="text-muted text-decoration-none">Privacy Policy</a>
+                    </li>
+                    <li class="list-inline-item me-3">
+                        <a href="#" class="text-muted text-decoration-none">Terms of Service</a>
+                    </li>
+                    <li class="list-inline-item">
+                        <a href="#" class="text-muted text-decoration-none">Cookie Policy</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-dark alert-dismissible fade show mb-0" role="alert">
+                    <small class="text-muted">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <strong>Disclaimer Medis:</strong> Hasil prediksi ini bersifat informatif dan edukatif. 
+                        Tidak dimaksudkan sebagai pengganti diagnosis, pengobatan, atau nasihat medis profesional. 
+                        Selalu konsultasikan dengan dokter atau tenaga kesehatan yang kompeten.
+                    </small>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
